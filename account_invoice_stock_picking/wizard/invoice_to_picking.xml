@@ -27,9 +27,9 @@
                 </group>
                 <footer>
                     <button name="action_stock_receive" type="object"
-                        string="Create picking" class="oe_highlight" invisible="context.get('force_mode', False) in ('out_invoice', 'out_refund')"/>
+                        string="Create picking" class="oe_highlight" invisible="context.get('type', False) in ('out_invoice', 'out_refund')"/>
                     <button name="action_stock_transfer" type="object"
-                        string="Create picking" class="oe_highlight" invisible="context.get('force_mode', False) in ('in_invoice', 'in_refund')"/>
+                        string="Create picking" class="oe_highlight" invisible="context.get('type', False) in ('in_invoice', 'in_refund')"/>
                     <button name="cancel" string="Cancel" class="oe_link"
                         special="cancel" />
                 </footer>

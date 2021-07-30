@@ -25,8 +25,8 @@ class AccountInvoiceRefund(models.TransientModel):
     percentage = fields.Float('Refund in %')
 
     @api.model
-    def default_get(self, fields):
-        rec = super(AccountInvoiceRefund, self).default_get(fields)
+    def default_get(self, fields_list):
+        rec = super(AccountInvoiceRefund, self).default_get(fields_list)
         context = dict(self._context or {})
         active_id = context.get('active_id', False)
         if active_id:

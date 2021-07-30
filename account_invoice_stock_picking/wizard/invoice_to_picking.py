@@ -18,13 +18,13 @@ class AccountInvoicePicking(models.TransientModel):
     location_dest_id = fields.Many2one('stock.location', "Destination Location")
 
     @api.model
-    def default_get(self, fields):
-        res = super(AccountInvoicePicking, self).default_get(fields)
+    def default_get(self, fields_list):
+        res = super(AccountInvoicePicking, self).default_get(fields_list)
         company_id = self.env.user.company_id.id
         warehouse_id = self.env['stock.warehouse'].search([('company_id', '=', company_id)], limit=1)
-        if self._context.get('type') == 'in_invoice':
+        if self._context.get('type') in ['in_invoice', 'out_refund']:
             picking_type_id = warehouse_id.in_type_id
-        elif self._context.get('type') == 'out_invoice':
+        elif self._context.get('type') in ['out_invoice', 'in_refund']:
             picking_type_id = warehouse_id.out_type_id
 
         if self.invoice_id:
