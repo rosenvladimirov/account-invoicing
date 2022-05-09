@@ -1,0 +1,19 @@
+<odoo>
+
+    <record model="ir.ui.view" id="invoice_form_add_comment">
+      <field name="name">account.invoice.form.comment</field>
+      <field name="model">account.invoice</field>
+      <field name="inherit_id" ref="account_invoice_comment_template.invoice_form_add_comment"/>
+      <field name="arch" type="xml">
+          <field name="comment_template1_id" position="attributes">
+              <attribute name="context">{'invoice_id': id, 'default_position': 'before_lines'}</attribute>
+              <attribute name="domain">[('position','in', ['before_lines', 'sale_dates']), ('company_id', '=', company_id)]</attribute>
+          </field>
+          <field name="comment_template2_id" position="attributes">
+              <attribute name="context">{'invoice_id': id, 'default_position': 'after_lines'}</attribute>
+              <attribute name="domain">[('position','in', ['after_lines', 'sale_dates']), ('company_id', '=', company_id)]</attribute>
+          </field>
+      </field>
+    </record>
+
+</odoo>
