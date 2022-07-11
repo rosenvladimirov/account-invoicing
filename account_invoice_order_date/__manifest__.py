@@ -20,9 +20,13 @@
         'mrp_bom_losses',
         'base_comment_template',
         'account_invoice_comment_template',
+        'intrastat_product',
+        'intrastat_product_picking_package',
+        'report_theming',
     ],
     'data': [
         'views/account_invoice_view.xml',
+        'views/report_accepted_delivery.xml',
     ],
     'demo': [
     ],

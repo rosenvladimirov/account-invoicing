@@ -33,9 +33,14 @@ class AccountInvoicePicking(models.TransientModel):
             inv = self.env["account.invoice"].browse(self.env.context['active_id'])
         invoice_lines = []
         for line in inv.invoice_line_ids.filtered(lambda r: r.product_id.type in ['product', 'consu']):
+            location_id = inv.partner_id.property_stock_supplier
+            location_dest_id = picking_type_id.default_location_dest_id
+            if self._context.get('type') in ['out_refund', 'in_refund']:
+                location_id = picking_type_id.default_location_dest_id
+                location_dest_id = inv.partner_id.property_stock_supplier
             line_new = {}
-            line_new['location_id'] = inv.partner_id.property_stock_supplier.id
-            line_new['location_dest_id'] = picking_type_id.default_location_dest_id.id
+            line_new['location_id'] = location_id.id
+            line_new['location_dest_id'] = location_dest_id.id
             line_new['company_id'] = company_id
             line_new['invoice_line_id'] = line.id
             line_new['warehouse_id'] = picking_type_id.warehouse_id.id
@@ -57,13 +62,15 @@ class AccountInvoicePicking(models.TransientModel):
     def action_stock_receive(self):
         for invoice in self.invoice_id:
             #_logger.info("CONTEXT %s" % self._context)
-            picking = invoice.with_context(dict(self._context, journal_type="general")).action_stock_receive(self.invoice_lines)
+            picking = invoice.with_context(dict(self._context, journal_type="general")).\
+                action_stock_receive(self.invoice_lines.mapped('invoice_line_id'))
         return self._get_picking_action(picking)
 
     @api.multi
     def action_stock_transfer(self):
         for invoice in self.invoice_id:
-            picking = invoice.with_context(dict(self._context, journal_type="general")).action_stock_transfer(self.invoice_lines)
+            picking = invoice.with_context(dict(self._context, journal_type="general")).\
+                action_stock_transfer(self.invoice_lines.mapped('invoice_line_id'))
         return self._get_picking_action(picking)
 
     def _get_picking_action(self, pickinig):

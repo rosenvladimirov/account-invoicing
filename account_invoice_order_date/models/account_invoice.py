@@ -16,13 +16,13 @@ class AccountInvoice(models.Model):
         for record in self:
             res = {}
             invoice_line_ids = self.env['account.invoice.line'].search([('invoice_id', '=', record.id)])
-            _logger.info("INV %s:%s" % (record, invoice_line_ids))
+            # _logger.info("INV %s:%s" % (record, invoice_line_ids))
             # requested_date_ids = self.env['sale.order.line.dates']
             for line in invoice_line_ids:
-                _logger.info("INV LINE %s" % line)
+                # _logger.info("INV LINE %s" % line)
                 for sale_line in line.sale_line_ids:
                     # requested_date_ids |= sale_line.requested_date_ids
-                    _logger.info("LINE %s" % sale_line)
+                    # _logger.info("LINE %s" % sale_line)
                     for requested_date in sale_line.requested_date_ids:
                         if not res.get(requested_date):
                             purchase_line_ids = self.env['purchase.order.line']. \
@@ -32,11 +32,19 @@ class AccountInvoice(models.Model):
                             purchase_id = purchase_line_ids.mapped('order_id')
                             invoice_id = invoice_line_ids.mapped('invoice_id')
                             if invoice_id:
-                                invoice_id = len(invoice_id.ids) > 1 and invoice_id or [invoice_id]
-                                res[requested_date] = [0.0, invoice_id]
+                                invoice_ids = []
+                                for inv in invoice_id:
+                                    invoice_ids.append(inv)
+                                    # invoice_id = len(invoice_id.ids) > 1 and invoice_id or [invoice_id]
+                                res[requested_date] = [0.0, invoice_ids]
+                            elif purchase_id:
+                                purchase_ids = []
+                                for purchase in purchase_id:
+                                    purchase_ids.append(purchase)
+                                # purchase_id = len(purchase_id.ids) > 1 and purchase_id or [purchase_id]
+                                res[requested_date] = [0.0, purchase_ids]
                             else:
-                                purchase_id = len(purchase_id.ids) > 1 and purchase_id or [purchase_id]
-                                res[requested_date] = [0.0, purchase_id]
+                                res[requested_date] = [0.0, [line.invoice_id]]
                         mrp_production_id = self.env['mrp.production'].\
                             search([('sale_id', '=', sale_line.order_id.id),
                                     ('product_id', '=', sale_line.product_id.id)], limit=1)
