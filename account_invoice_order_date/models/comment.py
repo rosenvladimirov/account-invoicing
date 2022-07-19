@@ -86,7 +86,7 @@ class BaseCommentTemplate(models.Model):
                     hs_code = self.env['stock.picking.intrastat'].get_hs_code()
                     for hs, weight in hs_code.items():
                         source += '<tr><td style="page-break-before: avoid !important; padding-left: 3px; padding-right: 3px;">%s</td>\n<td style="page-break-before: avoid !important; padding-left: 3px; padding-right: 3px;">%s</td>\n<td style="page-break-before: avoid !important; padding-left: 3px; padding-right: 3px;">%s</td></tr>\n' \
-                                  % (hs and hs.local_code or '', 0.0, weight)
+                                  % (hs and hs.local_code or '', weight[0], weight[1])
                     source += "</table></td></tr></table>"
                     # _logger.info("SOURCE %s" % source)
         return source
