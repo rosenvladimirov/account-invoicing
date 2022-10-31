@@ -12,6 +12,15 @@ class AccountInvoice(models.Model):
     _inherit = 'account.invoice'
 
     @api.multi
+    def view_invoice_lines(self):
+        action = self.env.ref('account_invoice_order_date.action_view_invoice_line_tree').read()[0]
+        action.update({
+            'context': {'default_invoice_id': self[0].id},
+            'domain': [('id', 'in', self[0].invoice_line_ids.ids)]
+        })
+        return action
+
+    @api.multi
     def get_sale_order_dates(self):
         for record in self:
             res = {}

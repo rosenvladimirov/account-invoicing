@@ -2,7 +2,7 @@
 <odoo>
     <template id="accepted_delivery_report_document_intrastat" inherit_id="report_theming.accepted_delivery_report_document">
         <xpath expr="//div[@name='acceptdeliverybody']" position="after">
-            <div class="clearfix">
+            <div class="clearfix" t-if="o.picking_type_code == 'outgoing' and o.intrastat_ids != []">
                 <div id="intrastat" class="row">
                     <div class="col-xs-6 pull-right">
                         <table class="table table-condensed">
@@ -11,7 +11,7 @@
                                 <td><strong>GROSS WEIGHT IN KG</strong></td>
                                 <td><strong>NET WEIGHT IN KG</strong></td>
                             </tr>
-                            <t t-foreach="o.env['stock.picking.intrastat'].with_context(picking_id=o.id).get_hs_code().items()" t-as="intrastat_by_group">
+                            <t t-foreach="o.env['stock.picking.intrastat'].with_context(picking_id=o.id, active_model=o._name).get_hs_code().items()" t-as="intrastat_by_group">
                                 <tr style="border-bottom:1px solid #dddddd;">
                                     <td>
                                        <span t-esc="intrastat_by_group[0].local_code"/>
