@@ -15,29 +15,31 @@ class AccountInvoicePicking(models.TransientModel):
     invoice_lines = fields.One2many("account.invoice.picking.line", "invoice_piking_id", string="Invoice lines")
     invoice_id = fields.Many2one("account.invoice", string="Invoice")
     journal_id = fields.Many2one('account.journal', string='Journal')
+    location_id = fields.Many2one('stock.location', "Source Location")
     location_dest_id = fields.Many2one('stock.location', "Destination Location")
 
     @api.model
     def default_get(self, fields_list):
         res = super(AccountInvoicePicking, self).default_get(fields_list)
+        if self.invoice_id:
+            inv = self.invoice_id
+        else:
+            inv = self.env["account.invoice"].browse(self.env.context['active_id'])
         company_id = self.env.user.company_id.id
         warehouse_id = self.env['stock.warehouse'].search([('company_id', '=', company_id)], limit=1)
         if self._context.get('type') in ['in_invoice', 'out_refund']:
             picking_type_id = warehouse_id.in_type_id
         elif self._context.get('type') in ['out_invoice', 'in_refund']:
             picking_type_id = warehouse_id.out_type_id
-
-        if self.invoice_id:
-            inv = self.invoice_id
         else:
-            inv = self.env["account.invoice"].browse(self.env.context['active_id'])
+            picking_type_id = warehouse_id.in_type_id
+        location_id = inv.partner_id.property_stock_supplier
+        location_dest_id = picking_type_id.default_location_dest_id
+        if self._context.get('type') in ['out_refund', 'in_refund']:
+            location_id = picking_type_id.default_location_dest_id
+            location_dest_id = inv.partner_id.property_stock_supplier
         invoice_lines = []
         for line in inv.invoice_line_ids.filtered(lambda r: r.product_id.type in ['product', 'consu']):
-            location_id = inv.partner_id.property_stock_supplier
-            location_dest_id = picking_type_id.default_location_dest_id
-            if self._context.get('type') in ['out_refund', 'in_refund']:
-                location_id = picking_type_id.default_location_dest_id
-                location_dest_id = inv.partner_id.property_stock_supplier
             line_new = {}
             line_new['location_id'] = location_id.id
             line_new['location_dest_id'] = location_dest_id.id
@@ -53,7 +55,8 @@ class AccountInvoicePicking(models.TransientModel):
         res.update({
             'invoice_lines': [(0, 0, x) for x in invoice_lines],
             'invoice_id': inv.id,
-            'location_dest_id': picking_type_id.default_location_dest_id.id,
+            'location_id': location_id.id,
+            'location_dest_id': location_dest_id.id,
         })
         #_logger.info("DEFAULT GET %s:%s" % (res, picking_type_id.default_location_dest_id.id))
         return res
@@ -92,6 +95,11 @@ class AccountInvoicePicking(models.TransientModel):
     def onchange_location_dest_id(self):
         if self.location_dest_id:
             self.invoice_lines.update({'location_dest_id': self.location_dest_id.id})
+
+    @api.onchange('location_id')
+    def onchange_location_id(self):
+        if self.location_id:
+            self.invoice_lines.update({'location_id': self.location_id.id})
 
 
 class AccountInvoicePickingLine(models.TransientModel):
